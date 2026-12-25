@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart' hide Element;
 
 import '../../data/elements.dart';
@@ -21,8 +23,8 @@ class PeriodicPage extends StatefulWidget {
 }
 
 class _PeriodicPageState extends State<PeriodicPage> with AppAppearanceAware {
-  /// 宽屏（左侧详情面板 + 右侧周期表）的最小页面宽度。
-  static const double _wideLayoutMinWidth = 1040;
+  /// 页面足够宽时隐藏周期表的「左右滑动」提示。
+  static const double _wideViewportMinWidth = 1040;
 
   final TextEditingController _searchController = TextEditingController();
 
@@ -98,7 +100,7 @@ class _PeriodicPageState extends State<PeriodicPage> with AppAppearanceAware {
     setState(_revealed.clear);
   }
 
-  void _onElementTap(Element element, {required bool wide}) {
+  void _onElementTap(Element element) {
     if (_quizMode && !_revealed.contains(element.number)) {
       setState(() {
         _revealed.add(element.number);
@@ -107,84 +109,109 @@ class _PeriodicPageState extends State<PeriodicPage> with AppAppearanceAware {
       return;
     }
     setState(() => _selectedNumber = element.number);
-    if (!wide) _showDetailSheet(element);
+    _showElementPanel(element);
   }
 
-  Future<void> _showDetailSheet(Element element) {
-    return showModalBottomSheet<void>(
+  /// 从右侧滑出元素详情面板；平板 / 手机上占屏宽的 90%，桌面最宽 420。
+  Future<void> _showElementPanel(Element element) {
+    return showGeneralDialog<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) => DraggableScrollableSheet(
-        initialChildSize: 0.68,
-        minChildSize: 0.4,
-        maxChildSize: 0.92,
-        expand: false,
-        builder: (context, scrollController) => Container(
-          decoration: BoxDecoration(
+      barrierDismissible: true,
+      barrierLabel: t.close,
+      barrierColor: Colors.black.withValues(alpha: 0.45),
+      transitionDuration: const Duration(milliseconds: 240),
+      pageBuilder: (dialogContext, _, _) {
+        final panelWidth = math.min(
+          420.0,
+          MediaQuery.sizeOf(dialogContext).width * 0.9,
+        );
+        return Align(
+          alignment: Alignment.centerRight,
+          child: Material(
+            key: const Key('element-detail-panel'),
             color: AppColors.surface,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-            border: Border.all(color: AppColors.outline),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: [
-              const SizedBox(height: 8),
-              Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.outline,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 2, 6, 2),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.info_outline_rounded,
-                      size: 16,
-                      color: AppColors.primary,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        t.elementDetailTitle,
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.of(sheetContext).pop(),
-                      icon: const Icon(Icons.close_rounded, size: 18),
-                      tooltip: t.close,
-                      visualDensity: VisualDensity.compact,
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                height: 1,
-                color: AppColors.outline.withValues(alpha: 0.6),
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  controller: scrollController,
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-                  child: ElementDetailContent(
-                    element: element,
-                    mode: _mode,
-                    temperature: _temperature,
+            elevation: 16,
+            shadowColor: Colors.black54,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(
+                  left: BorderSide(
+                    color: AppColors.outline.withValues(alpha: 0.6),
                   ),
                 ),
               ),
-            ],
+              child: SizedBox(
+                width: panelWidth,
+                height: double.infinity,
+                child: SafeArea(
+                  left: false,
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 6, 4),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.info_outline_rounded,
+                              size: 16,
+                              color: AppColors.primary,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                t.elementDetailTitle,
+                                style: const TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: () =>
+                                  Navigator.of(dialogContext).pop(),
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                              tooltip: t.close,
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        height: 1,
+                        color: AppColors.outline.withValues(alpha: 0.6),
+                      ),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+                          child: ElementDetailContent(
+                            element: element,
+                            mode: _mode,
+                            temperature: _temperature,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
+      transitionBuilder: (context, animation, secondaryAnimation, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        return SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(1, 0),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
+        );
+      },
     );
   }
 
@@ -192,61 +219,22 @@ class _PeriodicPageState extends State<PeriodicPage> with AppAppearanceAware {
   Widget build(BuildContext context) {
     final query = _searchController.text.trim();
     final matched = filterElements(query: query, category: _categoryFilter);
-    final selected = elementByNumber(_selectedNumber) ?? kElements.first;
     final hasFilter = query.isNotEmpty || _categoryFilter != null;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final wide = constraints.maxWidth >= _wideLayoutMinWidth;
-        return Column(
-          children: [
-            _buildHeader(context),
-            Expanded(
-              child: wide
-                  ? Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        SizedBox(
-                          width: 272,
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.fromLTRB(16, 4, 8, 24),
-                            child:
-                                _quizMode &&
-                                    !_revealed.contains(selected.number)
-                                ? _QuizHiddenPanel(number: selected.number)
-                                : ElementDetailContent(
-                                    element: selected,
-                                    mode: _mode,
-                                    temperature: _temperature,
-                                  ),
-                          ),
-                        ),
-                        VerticalDivider(
-                          width: 1,
-                          thickness: 1,
-                          color: AppColors.outline.withValues(alpha: 0.6),
-                        ),
-                        Expanded(
-                          child: _buildMainScroll(
-                            context,
-                            wide: true,
-                            matched: matched,
-                            query: query,
-                            hasFilter: hasFilter,
-                          ),
-                        ),
-                      ],
-                    )
-                  : _buildMainScroll(
-                      context,
-                      wide: false,
-                      matched: matched,
-                      query: query,
-                      hasFilter: hasFilter,
-                    ),
+    return Column(
+      children: [
+        _buildHeader(context),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) => _buildMainScroll(
+              context,
+              wide: constraints.maxWidth >= _wideViewportMinWidth,
+              matched: matched,
+              query: query,
+              hasFilter: hasFilter,
             ),
-          ],
-        );
-      },
+          ),
+        ),
+      ],
     );
   }
 
@@ -325,7 +313,7 @@ class _PeriodicPageState extends State<PeriodicPage> with AppAppearanceAware {
           if (_quizMode) ...[const SizedBox(height: 10), _buildQuizBar()],
           const SizedBox(height: 12),
           if (_listView && !_quizMode)
-            _buildListView(context, matched, wide: wide)
+            _buildListView(context, matched)
           else
             _buildGridView(context, matched, query: query, wide: wide),
         ],
@@ -644,7 +632,7 @@ class _PeriodicPageState extends State<PeriodicPage> with AppAppearanceAware {
               selectedNumber: _selectedNumber,
               searchQuery: query,
               categoryFilter: _categoryFilter,
-              onElementTap: (element) => _onElementTap(element, wide: wide),
+              onElementTap: _onElementTap,
               quizMode: _quizMode,
               quizHide: _quizHide,
               quizRevealed: _revealed,
@@ -677,11 +665,7 @@ class _PeriodicPageState extends State<PeriodicPage> with AppAppearanceAware {
     );
   }
 
-  Widget _buildListView(
-    BuildContext context,
-    List<Element> matched, {
-    required bool wide,
-  }) {
+  Widget _buildListView(BuildContext context, List<Element> matched) {
     if (matched.isEmpty) return _EmptyResultBox();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -692,52 +676,9 @@ class _PeriodicPageState extends State<PeriodicPage> with AppAppearanceAware {
             element: element,
             mode: _mode,
             temperature: _temperature,
-            onTap: () => _onElementTap(element, wide: wide),
+            onTap: () => _onElementTap(element),
           ),
       ],
-    );
-  }
-}
-
-/// 宽屏详情面板在默写模式下隐藏未揭开元素的详情。
-class _QuizHiddenPanel extends StatelessWidget {
-  const _QuizHiddenPanel({required this.number});
-
-  final int number;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 28),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.outline),
-      ),
-      child: Column(
-        children: [
-          Icon(
-            Icons.visibility_off_outlined,
-            size: 28,
-            color: AppColors.textSecondary,
-          ),
-          const SizedBox(height: 10),
-          Text(
-            t.quizRevealHint,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 12,
-              height: 1.45,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '#$number',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 10.5),
-          ),
-        ],
-      ),
     );
   }
 }

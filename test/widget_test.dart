@@ -29,9 +29,13 @@ void main() {
     expect(find.text(t.searchCount(1)), findsOneWidget);
     expect(find.byKey(const Key('element-list-8')), findsOneWidget);
 
-    // 点开元素详情底部弹层并关闭
+    // 点开元素详情：面板从右侧贴边弹出并可关闭
     await tester.tap(find.byKey(const Key('element-list-8')));
     await tester.pumpAndSettle();
+    final panelRect = tester.getRect(find.byKey(const Key('element-detail-panel')));
+    expect(panelRect.right, closeTo(800, 0.01));
+    expect(panelRect.width, closeTo(420, 0.01));
+    expect(panelRect.height, closeTo(600, 0.01));
     expect(find.text(t.elementDetailTitle), findsOneWidget);
     expect(find.text(t.elementPropertiesTitle), findsOneWidget);
     expect(find.text('氧'), findsWidgets);
