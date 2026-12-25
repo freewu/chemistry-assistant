@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../core/equation_balancer.dart';
 import '../../../core/formula.dart';
 import '../../../data/elements.dart';
-import '../../../l10n/app_strings.dart';
+import '../../../l10n/app_i18n.dart';
 import '../../../state/app_appearance.dart';
 import '../../../theme/app_theme.dart';
 import '../tool_draft.dart';
@@ -28,12 +28,24 @@ class _EquationPageState extends State<EquationPage> with AppAppearanceAware {
     'H2 + O2 -> H2O',
   );
 
-  static const List<({String name, String equation})> _examples = [
-    (name: '氢气燃烧', equation: 'H2 + O2 -> H2O'),
-    (name: '还原氧化铁', equation: 'Fe2O3 + CO -> Fe + CO2'),
-    (name: '丙烷燃烧', equation: 'C3H8 + O2 -> CO2 + H2O'),
-    (name: '酸碱中和', equation: 'NaOH + H2SO4 -> Na2SO4 + H2O'),
-    (name: '氯酸钾分解', equation: 'KClO3 -> KCl + O2'),
+  static const List<({String zh, String en, String equation})> _examples = [
+    (zh: '氢气燃烧', en: 'Hydrogen combustion', equation: 'H2 + O2 -> H2O'),
+    (
+      zh: '还原氧化铁',
+      en: 'Iron oxide reduction',
+      equation: 'Fe2O3 + CO -> Fe + CO2',
+    ),
+    (zh: '丙烷燃烧', en: 'Propane combustion', equation: 'C3H8 + O2 -> CO2 + H2O'),
+    (
+      zh: '酸碱中和',
+      en: 'Acid-base neutralization',
+      equation: 'NaOH + H2SO4 -> Na2SO4 + H2O',
+    ),
+    (
+      zh: '氯酸钾分解',
+      en: 'Potassium chlorate decomposition',
+      equation: 'KClO3 -> KCl + O2',
+    ),
   ];
 
   @override
@@ -135,7 +147,9 @@ class _EquationPageState extends State<EquationPage> with AppAppearanceAware {
                           for (final example in _examples)
                             ActionChip(
                               label: Text(
-                                example.name,
+                                appLanguage == AppLanguage.en
+                                    ? example.en
+                                    : example.zh,
                                 style: const TextStyle(fontSize: 11.5),
                               ),
                               visualDensity: VisualDensity.compact,

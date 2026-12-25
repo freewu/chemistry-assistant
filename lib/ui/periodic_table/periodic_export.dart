@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import '../../data/elements.dart';
-import '../../l10n/app_strings.dart';
+import '../../l10n/app_i18n.dart';
 import '../../services/image_saver.dart';
 import '../../theme/app_theme.dart';
 import 'periodic_logic.dart';

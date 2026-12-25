@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../l10n/app_strings.dart';
+import '../l10n/app_i18n.dart';
 import '../state/app_appearance.dart';
 import '../state/settings_controller.dart';
 import '../theme/app_theme.dart';

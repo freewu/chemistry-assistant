@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/elements.dart';
-import '../l10n/app_strings.dart';
+import '../l10n/app_i18n.dart';
 import '../state/settings_controller.dart';
 import '../theme/app_theme.dart';
 import 'tools/widgets/tool_select.dart';
@@ -55,6 +55,61 @@ class SettingsPage extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text(
                           t.settingsAppearanceHint,
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 10.5,
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SettingsCard(
+                    icon: Icons.translate_rounded,
+                    title: t.settingsLanguage,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _LanguageTile(
+                                key: const Key('settings-language-system'),
+                                icon: Icons.settings_suggest_rounded,
+                                label: t.languageSystem,
+                                selected: controller.language == null,
+                                onTap: () => controller.setLanguage(null),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _LanguageTile(
+                                key: const Key('settings-language-zhHans'),
+                                icon: Icons.translate_rounded,
+                                label: t.languageChinese,
+                                selected:
+                                    controller.language == AppLanguage.zhHans,
+                                onTap: () =>
+                                    controller.setLanguage(AppLanguage.zhHans),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _LanguageTile(
+                                key: const Key('settings-language-en'),
+                                icon: Icons.language_rounded,
+                                label: t.languageEnglish,
+                                selected: controller.language == AppLanguage.en,
+                                onTap: () =>
+                                    controller.setLanguage(AppLanguage.en),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          t.settingsLanguageHint,
                           style: TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 10.5,
@@ -339,6 +394,64 @@ class _InfoRow extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _LanguageTile extends StatelessWidget {
+  const _LanguageTile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? AppColors.primary : AppColors.textSecondary;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+          decoration: BoxDecoration(
+            color: selected
+                ? AppColors.primary.withValues(alpha: 0.12)
+                : AppColors.surfaceHigh,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selected
+                  ? AppColors.primary.withValues(alpha: 0.55)
+                  : AppColors.outline,
+            ),
+          ),
+          child: Column(
+            children: [
+              Icon(icon, size: 18, color: color),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 12,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

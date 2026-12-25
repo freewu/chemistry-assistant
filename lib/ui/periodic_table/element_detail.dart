@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart' hide Element;
 
 import '../../data/elements.dart';
-import '../../l10n/app_strings.dart';
+import '../../l10n/app_i18n.dart';
 import '../../theme/app_theme.dart';
 import 'periodic_logic.dart';
 import 'periodic_strings.dart';
@@ -53,7 +53,7 @@ class ElementDetailContent extends StatelessWidget {
               Row(
                 children: [
                   Text(
-                    '#${element.number} · 第 ${element.period} ${t.periodName}',
+                    '#${element.number} · ${periodLabel(element.period)}',
                     style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 10.5,
@@ -93,7 +93,7 @@ class ElementDetailContent extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          element.name,
+                          elementName(element),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -104,7 +104,7 @@ class ElementDetailContent extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          element.nameEn,
+                          elementSecondaryName(element),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -125,7 +125,7 @@ class ElementDetailContent extends StatelessWidget {
                   borderRadius: BorderRadius.circular(7),
                 ),
                 child: Text(
-                  element.category.labelZh,
+                  categoryLabel(element.category),
                   style: TextStyle(
                     color: accent,
                     fontSize: 10.5,
@@ -135,7 +135,7 @@ class ElementDetailContent extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                element.description,
+                elementDescription(element),
                 style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 11.5,
@@ -203,16 +203,18 @@ class ElementDetailContent extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 4),
-        _PropertyRow(label: t.labelCategory, value: element.category.labelZh),
         _PropertyRow(
-          label: t.labelPeriod,
-          value: '第 ${element.period} ${t.periodName}',
+          label: t.labelCategory,
+          value: categoryLabel(element.category),
         ),
+        _PropertyRow(label: t.labelPeriod, value: periodLabel(element.period)),
         _PropertyRow(
           label: t.labelGroup,
           value: element.isFBlock
-              ? '${element.group}（${element.category == ElementCategory.lanthanide ? t.lanthanideName : t.actinideName}）'
-              : '第 ${element.group} ${t.groupName}',
+              ? (appLanguage == AppLanguage.en
+                    ? '${element.group} (${element.category == ElementCategory.lanthanide ? t.lanthanideName : t.actinideName})'
+                    : '${element.group}（${element.category == ElementCategory.lanthanide ? t.lanthanideName : t.actinideName}）')
+              : groupLabel(element.group),
         ),
         _PropertyRow(
           label: t.labelElectronConfig,
@@ -220,31 +222,52 @@ class ElementDetailContent extends StatelessWidget {
         ),
         _PropertyRow(
           label: t.labelElectronegativity,
-          value: element.electronegativity,
+          value: localizedPropertyValue(element.electronegativity),
         ),
-        _PropertyRow(label: t.labelMeltingPoint, value: element.meltingPoint),
-        _PropertyRow(label: t.labelBoilingPoint, value: element.boilingPoint),
-        _PropertyRow(label: t.labelAtomicRadius, value: element.atomicRadius),
+        _PropertyRow(
+          label: t.labelMeltingPoint,
+          value: localizedPropertyValue(element.meltingPoint),
+        ),
+        _PropertyRow(
+          label: t.labelBoilingPoint,
+          value: localizedPropertyValue(element.boilingPoint),
+        ),
+        _PropertyRow(
+          label: t.labelAtomicRadius,
+          value: localizedPropertyValue(element.atomicRadius),
+        ),
         _PropertyRow(
           label: t.labelIonizationEnergy,
-          value: element.ionizationEnergy,
+          value: localizedPropertyValue(element.ionizationEnergy),
         ),
         _PropertyRow(
           label: t.labelElectronAffinity,
-          value: element.electronAffinity,
+          value: localizedPropertyValue(element.electronAffinity),
         ),
-        _PropertyRow(label: t.labelDensity, value: element.density),
+        _PropertyRow(
+          label: t.labelDensity,
+          value: localizedPropertyValue(element.density),
+        ),
         _PropertyRow(
           label: t.labelCrystalStructure,
-          value: element.crystalStructure,
+          value: localizedPropertyValue(element.crystalStructure),
         ),
         _PropertyRow(
           label: t.labelOxidationStates,
-          value: element.oxidationStates,
+          value: localizedPropertyValue(element.oxidationStates),
         ),
-        _PropertyRow(label: t.labelDiscoveryYear, value: element.discoveryYear),
-        _PropertyRow(label: t.labelIsotopes, value: element.isotopes),
-        _PropertyRow(label: t.labelCAS, value: element.casNumber),
+        _PropertyRow(
+          label: t.labelDiscoveryYear,
+          value: localizedPropertyValue(element.discoveryYear),
+        ),
+        _PropertyRow(
+          label: t.labelIsotopes,
+          value: localizedPropertyValue(element.isotopes),
+        ),
+        _PropertyRow(
+          label: t.labelCAS,
+          value: localizedPropertyValue(element.casNumber),
+        ),
       ],
     );
   }

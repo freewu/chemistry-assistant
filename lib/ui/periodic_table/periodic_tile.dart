@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart' hide Element;
 
 import '../../data/elements.dart';
-import '../../l10n/app_strings.dart';
+import '../../l10n/app_i18n.dart';
 import '../../theme/app_theme.dart';
 import 'periodic_logic.dart';
+import 'periodic_strings.dart';
 
 /// 周期表格子的固定尺寸与间距。
 const double kElementTileWidth = 52;
@@ -85,7 +86,7 @@ class ElementTile extends StatelessWidget {
     }
 
     final symbolText = hideSymbol ? '__' : element.symbol;
-    final nameText = hideName ? '' : element.name;
+    final nameText = hideName ? '' : elementName(element);
 
     final content = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
@@ -142,7 +143,11 @@ class ElementTile extends StatelessWidget {
                 nameText,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: metaColor, fontSize: 10, height: 1.1),
+                style: TextStyle(
+                  color: metaColor,
+                  fontSize: appLanguage == AppLanguage.en ? 8.5 : 10,
+                  height: 1.1,
+                ),
               ),
             ),
           ),
@@ -184,8 +189,10 @@ class ElementTile extends StatelessWidget {
       button: onTap != null,
       selected: selected,
       label: hideSymbol && hideName
-          ? '元素 ${element.number}'
-          : '${element.number} ${element.symbol} ${element.name}',
+          ? (appLanguage == AppLanguage.en
+                ? 'Element ${element.number}'
+                : '元素 ${element.number}')
+          : '${element.number} ${element.symbol} ${elementName(element)}',
       child: decorated,
     );
 

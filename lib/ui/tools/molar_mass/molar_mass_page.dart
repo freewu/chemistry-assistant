@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/formula.dart';
 import '../../../core/numbers.dart';
+import '../../../l10n/app_i18n.dart';
 import '../../../state/app_appearance.dart';
 import '../../../theme/app_theme.dart';
 import '../tool_draft.dart';
@@ -26,13 +27,13 @@ class _MolarMassPageState extends State<MolarMassPage> with AppAppearanceAware {
     'H2O',
   );
 
-  static const List<({String formula, String name})> _examples = [
-    (formula: 'H2O', name: '水'),
-    (formula: 'H2SO4', name: '硫酸'),
-    (formula: 'C6H12O6', name: '葡萄糖'),
-    (formula: 'CuSO4·5H2O', name: '胆矾'),
-    (formula: 'NaOH', name: '烧碱'),
-    (formula: 'CaCO3', name: '碳酸钙'),
+  static const List<({String formula, String zh, String en})> _examples = [
+    (formula: 'H2O', zh: '水', en: 'Water'),
+    (formula: 'H2SO4', zh: '硫酸', en: 'Sulfuric acid'),
+    (formula: 'C6H12O6', zh: '葡萄糖', en: 'Glucose'),
+    (formula: 'CuSO4·5H2O', zh: '胆矾', en: 'Copper sulfate pentahydrate'),
+    (formula: 'NaOH', zh: '烧碱', en: 'Caustic soda'),
+    (formula: 'CaCO3', zh: '碳酸钙', en: 'Calcium carbonate'),
   ];
 
   @override
@@ -108,7 +109,7 @@ class _MolarMassPageState extends State<MolarMassPage> with AppAppearanceAware {
                           for (final example in _examples)
                             ActionChip(
                               label: Text(
-                                '${example.formula} · ${example.name}',
+                                '${example.formula} · ${appLanguage == AppLanguage.en ? example.en : example.zh}',
                                 style: const TextStyle(fontSize: 11.5),
                               ),
                               visualDensity: VisualDensity.compact,

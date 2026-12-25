@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
-import 'l10n/app_strings.dart';
+import 'l10n/app_i18n.dart';
+import 'services/app_tray.dart';
+import 'services/app_tray_base.dart';
 import 'state/app_appearance.dart';
 import 'state/settings_controller.dart';
 import 'theme/app_theme.dart';
@@ -37,6 +41,11 @@ class _ChemistryAppState extends State<ChemistryApp>
   /// 上次真正应用到全局入口的明暗，用来判断是否需要通知其他页面。
   Brightness? _appliedBrightness;
 
+  /// 上次应用到全局入口的界面语言。
+  AppLanguage? _appliedLanguage;
+
+  AppTray? _tray;
+
   @override
   void initState() {
     super.initState();
@@ -46,6 +55,9 @@ class _ChemistryAppState extends State<ChemistryApp>
     // 本地设置是异步读的：读完再重建一次即可，首帧用默认值。
     _settings.load();
     _syncGlobals();
+    final tray = createAppTray(_settings);
+    _tray = tray;
+    if (tray != null) unawaited(tray.init());
   }
 
   @override
@@ -53,6 +65,8 @@ class _ChemistryAppState extends State<ChemistryApp>
     _settings.removeListener(_onSettingsChanged);
     WidgetsBinding.instance.removeObserver(this);
     if (currentSettings == _settings) currentSettings = null;
+    unawaited(_tray?.dispose());
+    _tray = null;
     if (_ownsSettings) _settings.dispose();
     super.dispose();
   }
@@ -63,20 +77,36 @@ class _ChemistryAppState extends State<ChemistryApp>
     if (_settings.themeMode == AppThemeMode.system) _refresh();
   }
 
+  @override
+  void didChangeLocales(List<Locale>? locales) {
+    // 「跟随系统」时系统换了语言要跟着换文案。
+    if (_settings.language == null) _refresh();
+  }
+
   void _onSettingsChanged() => _refresh();
 
   /// 全局入口（[AppColors]）已经换成新值，通知已压栈的页面重建。
   ///
   /// 必须在重建自身之前自增，避免在 build 里改 notifier。
   void _refresh() {
+    var changed = false;
     final palette = _settings.paletteFor(
       WidgetsBinding.instance.platformDispatcher.platformBrightness,
     );
     if (palette.brightness != _appliedBrightness) {
       _appliedBrightness = palette.brightness;
       AppColors.apply(palette);
-      appAppearanceRevision.value++;
+      changed = true;
     }
+    final language = _settings.effectiveLanguage(
+      WidgetsBinding.instance.platformDispatcher.locale,
+    );
+    if (language != _appliedLanguage) {
+      _appliedLanguage = language;
+      applyAppLanguage(language);
+      changed = true;
+    }
+    if (changed) appAppearanceRevision.value++;
     if (mounted) setState(() {});
   }
 
@@ -87,6 +117,11 @@ class _ChemistryAppState extends State<ChemistryApp>
     );
     _appliedBrightness = palette.brightness;
     AppColors.apply(palette);
+    final language = _settings.effectiveLanguage(
+      WidgetsBinding.instance.platformDispatcher.locale,
+    );
+    _appliedLanguage = language;
+    applyAppLanguage(language);
   }
 
   @override

@@ -176,7 +176,8 @@ class _ResultBody extends StatelessWidget {
         ),
         ToolResultRow(
           label: moleStrings.resultParticles,
-          value: '${formatNumber(result.particles, significant: 4)} 个',
+          value:
+              '${formatNumber(result.particles, significant: 4)} ${moleStrings.knownUnit(MoleKnown.particles)}',
           icon: Icons.blur_on_rounded,
         ),
         ToolResultRow(

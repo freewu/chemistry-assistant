@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart' hide Element;
 
 import '../../data/elements.dart';
-import '../../l10n/app_strings.dart';
+import '../../l10n/app_i18n.dart';
 import '../../state/app_appearance.dart';
 import '../../state/settings_controller.dart';
 import '../../theme/app_theme.dart';
@@ -423,7 +423,7 @@ class _PeriodicPageState extends State<PeriodicPage> with AppAppearanceAware {
               for (final category in ElementCategory.values)
                 _PillChip(
                   key: Key('periodic-filter-${category.key}'),
-                  label: category.labelZh,
+                  label: categoryLabel(category),
                   dotColor: category.color,
                   selected: _categoryFilter == category,
                   onTap: () => _selectCategory(category),
@@ -883,7 +883,7 @@ class _ElementListRow extends StatelessWidget {
   String _modeValue() {
     switch (mode) {
       case PeriodicViewMode.category:
-        return element.category.labelZh;
+        return categoryLabel(element.category);
       case PeriodicViewMode.temperature:
         return stateLabel(element.stateAt(temperature));
       case PeriodicViewMode.atomicRadius:
@@ -945,7 +945,7 @@ class _ElementListRow extends StatelessWidget {
                         children: [
                           Flexible(
                             child: Text(
-                              element.name,
+                              elementName(element),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -957,7 +957,7 @@ class _ElementListRow extends StatelessWidget {
                           const SizedBox(width: 6),
                           Flexible(
                             child: Text(
-                              element.nameEn,
+                              elementSecondaryName(element),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -970,7 +970,7 @@ class _ElementListRow extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '#${element.number} · ${element.category.labelZh}',
+                        '#${element.number} · ${categoryLabel(element.category)}',
                         style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 10.5,

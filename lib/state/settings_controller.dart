@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' show Locale;
 
 import 'package:flutter/foundation.dart';
 
 import '../data/elements.dart';
+import '../l10n/app_language.dart';
 import '../services/settings_store.dart';
 import '../theme/app_theme.dart';
 
@@ -38,6 +40,7 @@ class SettingsController extends ChangeNotifier {
   SettingsController({
     SettingsStore? store,
     this.themeMode = AppThemeMode.system,
+    this.language = AppLanguage.zhHans,
     this.periodicViewMode = PeriodicViewMode.category,
   }) : _store = store ?? defaultStore ?? const SettingsStore();
 
@@ -46,6 +49,7 @@ class SettingsController extends ChangeNotifier {
   static SettingsStore? defaultStore;
 
   static const String _themeKey = 'theme_mode';
+  static const String _languageKey = 'language';
   static const String _periodicModeKey = 'periodic_view_mode';
   static const String _pinnedToolsKey = 'pinned_tools';
   static const String _pinnedLimitKey = 'pinned_limit';
@@ -65,12 +69,22 @@ class SettingsController extends ChangeNotifier {
   /// 工具页输入草稿的键前缀，完整键如 `tool.molar_mass`（值是一段 JSON）。
   static const String _draftPrefix = 'tool.';
 
+  /// 语言设为「跟随系统」时落盘的标识。
+  static const String languageSystemCode = 'system';
+
   /// 输入停止后隔多久写盘：打字时每个字符都读改写配置文件太浪费。
   static const Duration _draftDelay = Duration(milliseconds: 400);
 
   final SettingsStore _store;
 
   AppThemeMode themeMode;
+
+  /// 界面语言；为 null 时表示跟随系统语言。
+  AppLanguage? language;
+
+  /// 当前实际生效的语言：显式选择的语言，或按系统 Locale 解析。
+  AppLanguage effectiveLanguage(Locale? platformLocale) =>
+      language ?? AppLanguage.fromLocale(platformLocale);
 
   /// 元素表页面的默认着色模式。
   PeriodicViewMode periodicViewMode;
@@ -105,6 +119,17 @@ class SettingsController extends ChangeNotifier {
     if (storedMode != null && storedMode != themeMode) {
       themeMode = storedMode;
       changed = true;
+    }
+
+    final storedLanguage = values[_languageKey];
+    if (storedLanguage != null) {
+      final next = storedLanguage == languageSystemCode
+          ? null
+          : AppLanguage.fromCode(storedLanguage);
+      if (next != language) {
+        language = next;
+        changed = true;
+      }
     }
 
     final storedPeriodicMode = _periodicModeFromCode(values[_periodicModeKey]);
@@ -156,6 +181,14 @@ class SettingsController extends ChangeNotifier {
     themeMode = mode;
     notifyListeners();
     await _store.write(_themeKey, mode.code);
+  }
+
+  /// 切换界面语言；传 null 表示跟随系统语言。
+  Future<void> setLanguage(AppLanguage? language) async {
+    if (language == this.language) return;
+    this.language = language;
+    notifyListeners();
+    await _store.write(_languageKey, language?.code ?? languageSystemCode);
   }
 
   /// 切换元素表默认着色模式。

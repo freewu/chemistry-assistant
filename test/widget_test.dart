@@ -1,5 +1,5 @@
 import 'package:chemistry_assistant/app.dart';
-import 'package:chemistry_assistant/l10n/app_strings.dart';
+import 'package:chemistry_assistant/l10n/app_i18n.dart';
 import 'package:chemistry_assistant/state/settings_controller.dart';
 import 'package:chemistry_assistant/theme/app_theme.dart';
 import 'package:chemistry_assistant/ui/tools/molar_mass/molar_mass_strings.dart';
@@ -32,7 +32,9 @@ void main() {
     // 点开元素详情：面板从右侧贴边弹出并可关闭
     await tester.tap(find.byKey(const Key('element-list-8')));
     await tester.pumpAndSettle();
-    final panelRect = tester.getRect(find.byKey(const Key('element-detail-panel')));
+    final panelRect = tester.getRect(
+      find.byKey(const Key('element-detail-panel')),
+    );
     expect(panelRect.right, closeTo(800, 0.01));
     expect(panelRect.width, closeTo(420, 0.01));
     expect(panelRect.height, closeTo(600, 0.01));
@@ -89,6 +91,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(controller.themeMode, AppThemeMode.dark);
     expect(AppColors.active.isDark, isTrue);
+
+    // 切换语言：界面文案立即变为英文
+    await tester.tap(find.byKey(const Key('settings-language-en')));
+    await tester.pumpAndSettle();
+    expect(controller.language, AppLanguage.en);
+    expect(appLanguage, AppLanguage.en);
+    expect(find.text('Language'), findsOneWidget);
+    expect(find.text(t.settingsTitle), findsWidgets);
+    await tester.tap(find.byKey(const Key('settings-language-zhHans')));
+    await tester.pumpAndSettle();
+    expect(controller.language, AppLanguage.zhHans);
+    expect(appLanguage, AppLanguage.zhHans);
+    expect(find.text(t.settingsLanguage), findsOneWidget);
   });
 
   testWidgets('深链直接打开工具页并进入指定工具', (tester) async {
