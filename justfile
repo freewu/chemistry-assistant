@@ -44,6 +44,11 @@ deps:
 run *args:
     @{{flutter}} run {{args}}
 
+# 启动当前桌面系统的调试：Windows 用 windows 设备，macOS 用 macos 设备
+[group('开发')]
+dev *args:
+    @{{ if os() == "windows" { flutter + " run -d windows" } else if os() == "macos" { flutter + " run -d macos" } else { error("just dev 仅支持 Windows 或 macOS") } }} {{args}}
+
 # 查看可用设备
 [group('开发')]
 devices:
